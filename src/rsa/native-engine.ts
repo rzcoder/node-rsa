@@ -62,10 +62,10 @@ export class NodeNativeEngine implements Engine {
     return nodeConstants.RSA_PKCS1_PADDING;
   }
 
-  private oaepHashOption(): { oaepHash?: string } {
+  private oaepOptions(): { oaepHash?: string | undefined; oaepLabel?: Uint8Array | undefined } {
     if (this.options.encryptionScheme === 'pkcs1_oaep') {
-      const h = this.options.encryptionSchemeOptions.hash;
-      if (h) return { oaepHash: h };
+      const { hash, label } = this.options.encryptionSchemeOptions;
+      return { oaepHash: hash, oaepLabel: label };
     }
     return {};
   }
@@ -89,7 +89,7 @@ export class NodeNativeEngine implements Engine {
 
     const exportFormat = usePrivate ? 'pkcs1-private-pem' : 'pkcs8-public-pem';
     const keyPem = detectAndExport(this.key, exportFormat) as string;
-    const oaep = this.oaepHashOption();
+    const oaep = this.oaepOptions();
     const padding = this.padding();
 
     const out: Uint8Array[] = [];
@@ -111,7 +111,7 @@ export class NodeNativeEngine implements Engine {
 
     const exportFormat = usePublic ? 'pkcs8-public-pem' : 'pkcs1-private-pem';
     const keyPem = detectAndExport(this.key, exportFormat) as string;
-    const oaep = this.oaepHashOption();
+    const oaep = this.oaepOptions();
     const padding = this.padding();
 
     const out: Uint8Array[] = [];
